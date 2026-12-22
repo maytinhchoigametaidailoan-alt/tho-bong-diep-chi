@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Thỏ Bông" />
+  <meta name="theme-color" content="#FFB5C5" />
+  <title>Thỏ Bông &amp; Diệp Chi</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="preload" as="image" href="img/mascot/tho_cheer.webp" />
+  <link rel="preload" as="image" href="img/mascot/tho_happy.webp" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-card">
+      <div id="welcome-mascot" class="welcome-mascot"></div>
+      <h1 class="welcome-title">Chào <span id="welcome-child-name">Diệp Chi</span> ơi!</h1>
+      <p class="welcome-sub">Hôm nay mình cùng chơi với Thỏ Bông nhé!</p>
+      <button id="btn-start-app" class="btn-start-giant" type="button">
+        <span>Chơi cùng Thỏ Bông!</span>
+      </button>
+      <div id="offline-status-pill" class="offline-status-pill hidden"></div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="btn-home" class="btn-circle-nav hidden" type="button" aria-label="Về trang chủ">
+          <svg viewBox="0 0 48 48" width="32" height="32" fill="none">
+            <path d="M8 23L24 10L40 23V39C40 40.6 38.6 42 37 42H29V30H19V42H11C9.4 42 8 40.6 8 39V23Z" fill="#FF7B9C" stroke="#5C3D2E" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="screen-badge" class="screen-badge">Nhà của Diệp Chi</div>
+      </div>
+
+      <div class="top-right">
+        <div class="star-pill" id="star-pill" title="Ngôi sao của bé">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <path d="M18 3L22.4 11.9L32.2 13.3L25.1 20.2L26.8 30L18 25.4L9.2 30L10.9 20.2L3.8 13.3L13.6 11.9L18 3Z" fill="#FFD95E" stroke="#D98A1C" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span id="star-count">0</span>
+        </div>
+        <button id="btn-parent" class="btn-parent" type="button" aria-label="Góc Bố">
+          <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
+            <circle cx="18" cy="18" r="5" stroke="#6E5544" stroke-width="2.5"/>
+            <path d="M18 4V8M18 28V32M4 18H8M28 18H32M8.1 8.1L10.9 10.9M25.1 25.1L27.9 27.9M27.9 8.1L25.1 10.9M10.9 25.1L8.1 27.9" stroke="#6E5544" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span>Góc Bố</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-stage" class="main-stage"></main>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <div id="bedtime-screen" class="bedtime-screen hidden">
+    <div class="bedtime-card">
+      <div id="sleep-mascot" class="sleep-mascot"></div>
+      <h2 id="bedtime-title">Thỏ Bông buồn ngủ rồi...</h2>
+      <p id="bedtime-sub">Diệp Chi ơi, mình nghỉ mắt một chút nhé!</p>
+      <button id="btn-wake-parent" class="btn-wake-parent" type="button">Bố mở khóa thêm giờ</button>
+    </div>
+  </div>
+
+  <div id="parent-modal" class="modal-backdrop hidden">
+    <div class="modal-box" id="parent-modal-content"></div>
+  </div>
+
+  <div id="world-3d-modal" class="modal-backdrop hidden"></div>
+
+  <script src="js/data_world.js?v=9"></script>
+  <script src="js/data_coloring.js?v=9"></script>
+  <script src="js/data_creative.js?v=9"></script>
+  <script src="js/mascot.js?v=9"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/games_core.js?v=9"></script>
+  <script src="js/games_extra.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
+</body>
+</html>
