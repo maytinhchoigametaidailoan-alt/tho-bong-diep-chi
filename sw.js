@@ -1,19 +1,19 @@
-const CACHE_NAME = "tho-bong-diep-chi-v9";
+const CACHE_NAME = "tho-bong-diep-chi-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=9",
+  "./styles.css?v=10",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./js/data_world.js?v=9",
-  "./js/data_coloring.js?v=9",
-  "./js/data_creative.js?v=9",
-  "./js/mascot.js?v=9",
-  "./js/audio.js?v=9",
-  "./js/games_core.js?v=9",
-  "./js/games_extra.js?v=9",
-  "./js/app.js?v=9",
+  "./js/data_world.js?v=10",
+  "./js/data_coloring.js?v=10",
+  "./js/data_creative.js?v=10",
+  "./js/mascot.js?v=10",
+  "./js/audio.js?v=10",
+  "./js/games_core.js?v=10",
+  "./js/games_extra.js?v=10",
+  "./js/app.js?v=10",
   "./audio/manifest.json",
   "./img/manifest.json",
 ];
@@ -133,11 +133,22 @@ function makeRangeResponse(fullResponse, rangeHeader) {
   });
 }
 
-function fetchWithTimeout(request, ms = 2000) {
+async function stripRedirect(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.arrayBuffer();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
+}
+
+function fetchWithTimeout(urlOrReq, ms = 2000) {
+  const url = typeof urlOrReq === "string" ? urlOrReq : urlOrReq.url;
   return new Promise((resolve, reject) => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
-    fetch(request, { signal: ctrl.signal })
+    fetch(url, { cache: "no-cache", signal: ctrl.signal })
       .then((res) => {
         clearTimeout(timer);
         resolve(res);
@@ -154,7 +165,6 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       await Promise.all(CORE_ASSETS.map((u) => fetchAndStore(cache, u)));
-      await cacheAllInBatches();
       self.skipWaiting();
     })()
   );
@@ -224,13 +234,22 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         try {
-          const res = await fetchWithTimeout(req, 2000);
+          const res = await fetchWithTimeout(req.url, 2000);
           if (res && res.ok) {
-            await cache.put("./index.html", res.clone());
-            return res;
+            const clean = await stripRedirect(res);
+            await cache.put("./index.html", clean.clone());
+            return clean;
           }
         } catch (_) {}
-        return (await cache.match(req, { ignoreSearch: true })) || (await cache.match("./index.html")) || (await cache.match("./"));
+        const cached =
+          (await cache.match("./index.html", { ignoreSearch: true })) ||
+          (await cache.match("./", { ignoreSearch: true })) ||
+          (await cache.match(req, { ignoreSearch: true }));
+        if (cached) return stripRedirect(cached);
+        return new Response("<!DOCTYPE html><html lang='vi'><meta charset='utf-8'><body><h2>Đang ngoại tuyến, vui lòng kết nối Wi-Fi để tải lại.</h2></body></html>", {
+          status: 503,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
       })()
     );
     return;
@@ -240,14 +259,16 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const res = await fetchWithTimeout(req, 2000);
+        const res = await fetchWithTimeout(req.url, 2000);
         if (res && res.ok && res.status === 200) {
-          await cache.put(req, res.clone());
+          const clean = await stripRedirect(res);
+          await cache.put(req, clean.clone());
+          return clean;
         }
         return res;
       } catch (_) {
         const cached = await cache.match(req, { ignoreSearch: true });
-        if (cached) return cached;
+        if (cached) return stripRedirect(cached);
         return new Response("", { status: 503, statusText: "Offline" });
       }
     })()

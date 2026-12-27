@@ -449,7 +449,10 @@
     offlineStatusText = "✅ App Android chạy 100% offline";
     offlineReady = true;
   } else if (!isSecureHost) {
-    updateOfflineUI("📶 Đang chạy qua Wi-Fi nội bộ (dùng link HTTPS để chơi offline)", false);
+    updateOfflineUI("📶 Đang chạy qua Wi-Fi nội bộ (chưa offline khi tắt máy tính)", false);
+    if (offlinePill) {
+      offlinePill.innerHTML = '<a href="https://maytinhchoigametaidailoan-alt.github.io/tho-bong-diep-chi/" target="_top" style="color:inherit;text-decoration:underline">🚀 Bấm vào đây để mở bản Offline 100% (HTTPS) cho iPad</a>';
+    }
   } else if ("serviceWorker" in navigator) {
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
